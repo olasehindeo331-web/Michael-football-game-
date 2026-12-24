@@ -3,495 +3,306 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#123b24">
-<title>MICHAEL FOOTBALL TRAINING CENTER</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Michael Football Training Center</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/128/three.min.js"></script>
 <style>
-* {
-  box-sizing: border-box;
-  touch-action: none;
-}
-
-body {
-  margin: 0;
-  overflow: hidden;
-  background: #102d18;
-  font-family: Arial, sans-serif;
-}
-
-#game {
-  width: 100vw;
-  height: 100vh;
-  display: block;
-}
-
-#top {
-  position: absolute;
-  top: 12px;
-  left: 0;
-  width: 100%;
-  text-align: center;
-  color: white;
-  pointer-events: none;
-}
-
-#top h2 {
-  margin: 0;
-  padding: 0 8px;
-  font-size: clamp(15px, 4vw, 23px);
-  text-shadow: 2px 2px 4px black;
-}
-
-#score {
-  margin-top: 7px;
-  background: #111c;
-  display: inline-block;
-  padding: 8px 20px;
-  border-radius: 20px;
-}
-
-#controls {
-  position: absolute;
-  bottom: 25px;
-  left: 0;
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  padding: 0 20px;
-}
-
-.pad {
-  display: grid;
-  grid-template-columns: repeat(3, 52px);
-  grid-template-rows: repeat(2, 52px);
-  gap: 5px;
-}
-
-.control {
-  border: 1px solid #ffffff88;
-  border-radius: 12px;
-  background: #101010aa;
-  color: white;
-  font-size: 22px;
-  font-weight: bold;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  user-select: none;
-}
-
-.control:active {
-  background: #168a39;
-}
-
-#up { grid-column: 2; grid-row: 1; }
-#left { grid-column: 1; grid-row: 2; }
-#down { grid-column: 2; grid-row: 2; }
-#right { grid-column: 3; grid-row: 2; }
-
-#shoot {
-  width: 85px;
-  height: 85px;
-  border-radius: 50%;
-  background: #078d35;
-  font-size: 17px;
-  border: 3px solid white;
-}
-
-#message {
-  position: absolute;
-  top: 100px;
-  width: 100%;
-  text-align: center;
-  color: white;
-  font-size: 13px;
-  pointer-events: none;
-}
+*{box-sizing:border-box}
+body{margin:0;background:#101820;color:white;font-family:Arial;text-align:center;overflow:hidden}
+header{padding:10px;background:#0755a5;font-weight:bold}
+#score{font-size:20px;margin:8px}
+#game{width:100%;height:calc(100dvh - 170px);display:block}
+.controls{position:fixed;bottom:12px;left:0;width:100%;display:flex;justify-content:space-around;align-items:center;padding:5px}
+.pad{display:grid;grid-template-columns:55px 55px 55px;gap:5px}
+button{border:0;border-radius:12px;background:#0878df;color:white;font-size:22px;font-weight:bold;padding:15px}
+.pad button{width:55px;height:50px;padding:5px}
+.shoot{background:#e53935;width:100px;height:65px;font-size:16px}
+button:active{background:#ffb300}
+#message{font-size:13px;color:#ddd}
 </style>
 </head>
-
 <body>
+<header>⚽ MICHAEL FOOTBALL TRAINING CENTER</header>
+<div id="score">GOALS: 0 | SAVES: 0</div>
+<div id="message">Beat the goalkeeper and score!</div>
+<div id="game"></div>
 
-<div id="top">
-  <h2>⚽ MICHAEL FOOTBALL TRAINING CENTER</h2>
-  <div id="score">MFTC | TRAINING MODE</div>
+<div class="controls">
+ <div class="pad">
+  <div></div><button id="up">▲</button><div></div>
+  <button id="left">◀</button><button id="down">▼</button><button id="right">▶</button>
+ </div>
+ <button class="shoot" id="shoot">SHOOT</button>
 </div>
-
-<div id="message">Move your player and shoot the ball!</div>
-
-<div id="controls">
-  <div class="pad">
-    <div class="control" id="up">▲</div>
-    <div class="control" id="left">◀</div>
-    <div class="control" id="down">▼</div>
-    <div class="control" id="right">▶</div>
-  </div>
-
-  <div class="control" id="shoot">SHOOT</div>
-</div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
 <script>
-if (!window.THREE) {
-  document.getElementById("message").textContent =
-    "Three.js could not load. Check your internet connection.";
-  throw new Error("Three.js failed to load");
-}
-
-// SCENE
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87ceeb);
-scene.fog = new THREE.Fog(0x87ceeb, 35, 100);
 
-// CAMERA
-const camera = new THREE.PerspectiveCamera(
-  65, window.innerWidth / window.innerHeight, 0.1, 200
-);
+const camera = new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,200);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight-170);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+document.getElementById("game").appendChild(renderer.domElement);
 
-// RENDERER
-const renderer = new THREE.WebGLRenderer({
-  antialias: true
-});
+scene.add(new THREE.HemisphereLight(0xffffff,0x355533,2));
+const light = new THREE.DirectionalLight(0xffffff,1.5);
+light.position.set(-10,20,10);
+scene.add(light);
 
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-document.body.prepend(renderer.domElement);
-renderer.domElement.id = "game";
-
-// LIGHTING
-scene.add(new THREE.HemisphereLight(0xffffff, 0x355b29, 2));
-
-const sunlight = new THREE.DirectionalLight(0xffffff, 2);
-sunlight.position.set(-10, 20, 10);
-sunlight.castShadow = true;
-scene.add(sunlight);
+function material(color){return new THREE.MeshStandardMaterial({color});}
+function cube(w,h,d,color,x,y,z){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material(color));
+ m.position.set(x,y,z);scene.add(m);return m;
+}
 
 // FOOTBALL PITCH
-const grass = new THREE.Mesh(
-  new THREE.PlaneGeometry(42, 64),
-  new THREE.MeshStandardMaterial({ color: 0x278b35 })
-);
+cube(48,.2,65,0x168b35,0,0,-5);
 
-grass.rotation.x = -Math.PI / 2;
-grass.receiveShadow = true;
-scene.add(grass);
-
-// GRASS STRIPES
-for (let i = 0; i < 8; i++) {
-  const stripe = new THREE.Mesh(
-    new THREE.PlaneGeometry(42, 8),
-    new THREE.MeshStandardMaterial({
-      color: i % 2 ? 0x278b35 : 0x319b3f
-    })
-  );
-
-  stripe.rotation.x = -Math.PI / 2;
-  stripe.position.set(0, 0.012, -28 + i * 8);
-  scene.add(stripe);
+for(let i=0;i<8;i++){
+ if(i%2===0)cube(48,.02,8,0x198f39,0,.11,-31+i*8);
 }
+cube(48,.04,.12,0xffffff,0,.22,-5);
+cube(.12,.04,65,0xffffff,-24,.22,-5);
+cube(.12,.04,65,0xffffff,24,.22,-5);
+cube(48,.04,.12,0xffffff,0,.22,-37.5);
+cube(48,.04,.12,0xffffff,0,.22,27.5);
 
-// FIELD LINES
-function line(x1, z1, x2, z2) {
-  const points = [
-    new THREE.Vector3(x1, 0.04, z1),
-    new THREE.Vector3(x2, 0.04, z2)
-  ];
+// PENALTY AREA
+cube(24,.04,.12,0xffffff,0,.23,-28);
+cube(.12,.04,10,0xffffff,-12,.23,-33);
+cube(.12,.04,10,0xffffff,12,.23,-33);
 
-  const geometry = new THREE.BufferGeometry().setFromPoints(points);
+// GOALPOSTS AND CROSSBAR
+cube(.35,3.5,.35,0xffffff,-4,.9,-36.5);
+cube(.35,3.5,.35,0xffffff,4,.9,-36.5);
+cube(8.4,.35,.35,0xffffff,0,2.65,-36.5);
 
-  const object = new THREE.Line(
-    geometry,
-    new THREE.LineBasicMaterial({ color: 0xffffff })
-  );
-
-  scene.add(object);
-}
-
-line(-20,-30,20,-30);
-line(-20,30,20,30);
-line(-20,-30,-20,30);
-line(20,-30,20,30);
-line(-20,0,20,0);
-
-// CENTRE CIRCLE
-const circle = new THREE.Mesh(
-  new THREE.RingGeometry(4.95, 5.05, 64),
-  new THREE.MeshBasicMaterial({
-    color: 0xffffff,
-    side: THREE.DoubleSide
-  })
-);
-
-circle.rotation.x = -Math.PI / 2;
-circle.position.y = 0.045;
-scene.add(circle);
-
-// GOALS
-function createGoal(z) {
-  const material = new THREE.MeshStandardMaterial({
-    color: 0xffffff
-  });
-
-  function post(x, y, zpos, w, h, d) {
-    const p = new THREE.Mesh(
-      new THREE.BoxGeometry(w,h,d), material
-    );
-
-    p.position.set(x,y,zpos);
-    p.castShadow = true;
-    scene.add(p);
-  }
-
-  post(-4,2,z,0.2,4,0.2);
-  post(4,2,z,0.2,4,0.2);
-  post(0,4,z,8,0.2,0.2);
-}
-
-createGoal(-30);
-createGoal(30);
+// GOAL NET
+const netMat=new THREE.MeshBasicMaterial({color:0xffffff,wireframe:true});
+const net=new THREE.Mesh(new THREE.BoxGeometry(8,3,3),netMat);
+net.position.set(0,1.5,-38);
+scene.add(net);
 
 // PLAYER
-const player = new THREE.Group();
+const player=new THREE.Group();
 scene.add(player);
 
-const green = new THREE.MeshStandardMaterial({
-  color: 0x087d32
-});
+const body=cube(.9,1.4,.55,0x00aaff,0,0,0);
+body.position.set(0,1,0);
+player.add(body);
 
-const white = new THREE.MeshStandardMaterial({
-  color: 0xffffff
-});
+const head=new THREE.Mesh(new THREE.SphereGeometry(.35,16,16),material(0xffc58a));
+head.position.set(0,1.95,0);player.add(head);
 
-const skin = new THREE.MeshStandardMaterial({
-  color: 0x8b542e
-});
+const shorts=cube(.9,.45,.55,0x111111,0,.25,0);
+player.add(shorts);
 
-function addBody(geometry, material, x, y, z) {
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.position.set(x,y,z);
-  mesh.castShadow = true;
-  player.add(mesh);
-  return mesh;
+function leg(x){
+ const l=cube(.25,.8,.3,0xeeeeee,x,-.35,0);
+ player.add(l);return l;
 }
+const leg1=leg(-.25),leg2=leg(.25);
+player.position.set(0,0,17);
 
-// BODY
-addBody(
-  new THREE.CylinderGeometry(0.45,0.55,1.1,16),
-  green, 0,1.5,0
+// BALL
+const ball=new THREE.Mesh(
+ new THREE.SphereGeometry(.38,20,20),
+ material(0xffffff)
 );
-
-// HEAD
-addBody(
-  new THREE.SphereGeometry(0.38,16,16),
-  skin, 0,2.35,0
-);
-
-// SHORTS
-addBody(
-  new THREE.BoxGeometry(0.85,0.4,0.55),
-  white,0,0.85,0
-);
-
-// LEGS
-const legs = [];
-
-for (let x of [-0.23,0.23]) {
-  const leg = addBody(
-    new THREE.CylinderGeometry(0.13,0.16,0.75,12),
-    skin,x,0.42,0
-  );
-  legs.push(leg);
-}
-
-// FOOTBALL
-const ball = new THREE.Mesh(
-  new THREE.SphereGeometry(0.35,24,24),
-  new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    roughness: 0.7
-  })
-);
-
-ball.position.set(0,0.4,-2);
-ball.castShadow = true;
 scene.add(ball);
+ball.position.set(0,.4,14.5);
 
-// MOVEMENT
-const keys = {
-  up:false,
-  down:false,
-  left:false,
-  right:false
-};
+const ballVelocity=new THREE.Vector3();
+let goals=0,saves=0;
+let shooting=false;
+let shotCooldown=0;
+let resetTimer=0;
+let keeperTarget=0;
 
-function bindButton(id,key) {
-  const button = document.getElementById(id);
+// GOALKEEPER
+const keeper=new THREE.Group();
+scene.add(keeper);
 
-  button.addEventListener("pointerdown", e => {
-    e.preventDefault();
-    keys[key] = true;
-    button.setPointerCapture(e.pointerId);
-  });
+const keeperBody=cube(1.2,1.4,.55,0xff2222,0,0,0);
+keeper.add(keeperBody);
 
-  function release() {
-    keys[key] = false;
-  }
+const keeperHead=new THREE.Mesh(
+ new THREE.SphereGeometry(.35,16,16),
+ material(0xffc58a)
+);
+keeperHead.position.y=1;keeper.add(keeperHead);
 
-  button.addEventListener("pointerup",release);
-  button.addEventListener("pointercancel",release);
-  button.addEventListener("lostpointercapture",release);
+const keeperArm1=cube(.3,1,.3,0xff2222,-.85,.1,0);
+const keeperArm2=cube(.3,1,.3,0xff2222,.85,.1,0);
+keeper.add(keeperArm1,keeperArm2);
+
+keeper.position.set(0,1.1,-35);
+
+function updateScore(){
+ document.getElementById("score").textContent=
+ "GOALS: "+goals+" | SAVES: "+saves;
 }
 
-bindButton("up","up");
-bindButton("down","down");
-bindButton("left","left");
-bindButton("right","right");
+function resetBall(){
+ ball.position.set(player.position.x,.4,player.position.z-.8);
+ ballVelocity.set(0,0,0);
+ shooting=false;
+ resetTimer=0;
+}
 
-const legsList = legs;
-let ballVelocity = new THREE.Vector3();
-
-let score = 0;
-
-// SHOOTING
-document.getElementById("shoot").addEventListener(
-  "pointerdown", e => {
-    e.preventDefault();
-
-    const distance = player.position.distanceTo(ball.position);
-
-    if (distance < 3.5) {
-      const direction = new THREE.Vector3(
-        Math.sin(player.rotation.y),
-        0,
-        -Math.cos(player.rotation.y)
-      );
-
-      ballVelocity.copy(direction.multiplyScalar(0.38));
-      ballVelocity.y = 0.18;
-    }
-  }
-);
-
-// KEYBOARD CONTROLS
-window.addEventListener("keydown",e => {
-  if(e.key === "ArrowUp" || e.key === "w") keys.up=true;
-  if(e.key === "ArrowDown" || e.key === "s") keys.down=true;
-  if(e.key === "ArrowLeft" || e.key === "a") keys.left=true;
-  if(e.key === "ArrowRight" || e.key === "d") keys.right=true;
+// TOUCH CONTROLS
+const keys={};
+["up","down","left","right"].forEach(id=>{
+ const btn=document.getElementById(id);
+ btn.addEventListener("pointerdown",e=>{
+  e.preventDefault();keys[id]=true;
+ });
+ ["pointerup","pointerleave","pointercancel"].forEach(event=>{
+  btn.addEventListener(event,()=>keys[id]=false);
+ });
 });
 
-window.addEventListener("keyup",e => {
-  if(e.key === "ArrowUp" || e.key === "w") keys.up=false;
-  if(e.key === "ArrowDown" || e.key === "s") keys.down=false;
-  if(e.key === "ArrowLeft" || e.key === "a") keys.left=false;
-  if(e.key === "ArrowRight" || e.key === "d") keys.right=false;
+document.getElementById("shoot").addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ shootBall();
 });
+
+window.addEventListener("keydown",e=>{
+ if(e.key==="ArrowUp"||e.key==="w")keys.up=true;
+ if(e.key==="ArrowDown"||e.key==="s")keys.down=true;
+ if(e.key==="ArrowLeft"||e.key==="a")keys.left=true;
+ if(e.key==="ArrowRight"||e.key==="d")keys.right=true;
+ if(e.code==="Space")shootBall();
+});
+window.addEventListener("keyup",e=>{
+ if(e.key==="ArrowUp"||e.key==="w")keys.up=false;
+ if(e.key==="ArrowDown"||e.key==="s")keys.down=false;
+ if(e.key==="ArrowLeft"||e.key==="a")keys.left=false;
+ if(e.key==="ArrowRight"||e.key==="d")keys.right=false;
+});
+
+function shootBall(){
+ if(shotCooldown>0||shooting)return;
+ if(ball.position.distanceTo(player.position)>3.5)return;
+
+ const direction=new THREE.Vector3(
+  (ball.position.x-player.position.x)*.08,
+  .10,
+  -1
+ ).normalize();
+
+ ballVelocity.copy(direction.multiplyScalar(23));
+ shooting=true;
+ shotCooldown=.7;
+ document.getElementById("message").textContent="SHOOT! Beat the goalkeeper!";
+}
 
 // GAME LOOP
-function animate() {
-  requestAnimationFrame(animate);
+const clock=new THREE.Clock();
 
-  let dx = 0;
-  let dz = 0;
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04);
 
-  if(keys.up) dz -= 1;
-  if(keys.down) dz += 1;
-  if(keys.left) dx -= 1;
-  if(keys.right) dx += 1;
+ shotCooldown=Math.max(0,shotCooldown-dt);
 
-  const moving = dx !== 0 || dz !== 0;
+ // PLAYER MOVEMENT
+ let speed=10*dt;
+ if(keys.up)player.position.z-=speed;
+ if(keys.down)player.position.z+=speed;
+ if(keys.left)player.position.x-=speed;
+ if(keys.right)player.position.x+=speed;
 
-  if(moving) {
-    const length = Math.sqrt(dx*dx + dz*dz);
-    dx /= length;
-    dz /= length;
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-21,21);
+ player.position.z=THREE.MathUtils.clamp(player.position.z,-15,25);
 
-    player.position.x += dx * 0.13;
-    player.position.z += dz * 0.13;
+ // BALL PHYSICS
+ if(shooting){
+  ball.position.addScaledVector(ballVelocity,dt);
+  ballVelocity.y-=12*dt;
 
-    player.rotation.y = Math.atan2(-dx,-dz);
-
-    legsList.forEach((leg,i) => {
-      leg.rotation.x = Math.sin(Date.now()*0.012+i*Math.PI)*0.45;
-    });
+  if(ball.position.y<.38){
+   ball.position.y=.38;
+   ballVelocity.y=Math.abs(ballVelocity.y)*.45;
+   ballVelocity.x*=.88;
+   ballVelocity.z*=.88;
   }
 
-  // PLAYER BOUNDARIES
-  player.position.x = THREE.MathUtils.clamp(
-    player.position.x,-19,19
+  ball.rotation.x+=ballVelocity.z*dt;
+  ball.rotation.z-=ballVelocity.x*dt;
+
+  // GOALKEEPER REACTION
+  if(ball.position.z<-25 && ballVelocity.z<0){
+   keeperTarget=THREE.MathUtils.clamp(ball.position.x,-3.3,3.3);
+  }
+  keeper.position.x=THREE.MathUtils.damp(
+   keeper.position.x,keeperTarget,7,dt
   );
 
-  player.position.z = THREE.MathUtils.clamp(
-    player.position.z,-29,29
-  );
-
-  // BALL PHYSICS
-  ballVelocity.y -= 0.009;
-  ball.position.add(ballVelocity);
-
-  if(ball.position.y < 0.35) {
-    ball.position.y = 0.35;
-    ballVelocity.y *= -0.45;
-
-    if(Math.abs(ballVelocity.y)<0.025) {
-      ballVelocity.y = 0;
-    }
-  }
-
-  ballVelocity.multiplyScalar(0.985);
-
-  // BALL BOUNDARIES
-  if(Math.abs(ball.position.x)>20) {
-    ballVelocity.x *= -0.6;
-    ball.position.x = Math.sign(ball.position.x)*20;
-  }
-
-  if(Math.abs(ball.position.z)>31) {
-    ballVelocity.z *= -0.6;
-    ball.position.z = Math.sign(ball.position.z)*31;
+  // SAVE DETECTION
+  if(ball.position.z<-34.5 &&
+     Math.abs(ball.position.x-keeper.position.x)<1.5 &&
+     ball.position.y<3.2){
+    saves++;
+    updateScore();
+    document.getElementById("message").textContent="GREAT SAVE! TRY AGAIN!";
+    shooting=false;
+    resetTimer=1.2;
   }
 
   // GOAL DETECTION
-  if(Math.abs(ball.position.z)>29.5 &&
-     Math.abs(ball.position.x)<4) {
-    score++;
-    ball.position.set(0,0.4,-2);
-    ballVelocity.set(0,0,0);
-
-    document.getElementById("score").textContent =
-      "MFTC | GOALS: " + score;
+  else if(ball.position.z<-38 &&
+          Math.abs(ball.position.x)<3.8 &&
+          ball.position.y<3.2){
+    goals++;
+    updateScore();
+    document.getElementById("message").textContent="GOOOAL! WELL DONE!";
+    shooting=false;
+    resetTimer=1.5;
   }
 
-  // CAMERA FOLLOW
-  const cameraOffset = new THREE.Vector3(0,7,11);
+  // BALL OUT
+  if(Math.abs(ball.position.x)>24||ball.position.z>29||
+     ball.position.z<-42){
+    shooting=false;
+    resetTimer=1;
+    document.getElementById("message").textContent="BALL OUT! TRY AGAIN!";
+  }
+ }
 
-  const desiredPosition = player.position.clone().add(cameraOffset);
-
-  camera.position.lerp(desiredPosition,0.08);
-
-  camera.lookAt(
-    player.position.x,
-    player.position.y+0.5,
-    player.position.z-4
+ if(!shooting){
+  ball.position.x=THREE.MathUtils.damp(
+   ball.position.x,player.position.x,.8,dt
   );
+  ball.position.z=THREE.MathUtils.damp(
+   ball.position.z,player.position.z-.8,.8,dt
+  );
+ }
 
-  renderer.render(scene,camera);
+ if(resetTimer>0){
+  resetTimer-=dt;
+  if(resetTimer<=0)resetBall();
+ }
+
+ // CAMERA
+ camera.position.x=THREE.MathUtils.damp(
+  camera.position.x,player.position.x,.7,dt
+ );
+ camera.position.y=9;
+ camera.position.z=player.position.z+13;
+ camera.lookAt(player.position.x,1,player.position.z-12);
+
+ renderer.render(scene,camera);
 }
 
 animate();
 
-// SCREEN RESIZE
-window.addEventListener("resize",() => {
-  camera.aspect = window.innerWidth/window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth,window.innerHeight);
+window.addEventListener("resize",()=>{
+ camera.aspect=innerWidth/(innerHeight-170);
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight-170);
 });
 </script>
-
 </body>
 </html>
