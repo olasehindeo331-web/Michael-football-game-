@@ -285,8 +285,11 @@ function startGame(which){
   lastFrame=performance.now();
   requestAnimationFrame(loop);
  }catch(e){
+  $("loading").style.display="none";
   $("status").textContent="3D loading error: "+e.message;
- }
+  console.error("MFTC ERROR:",e);
+  alert("Game loading failed: "+e.message);
+}
 }
 function updateHUD(){
  $("score").textContent="HOME "+scoreHome+" - "+scoreAway+" AWAY";
