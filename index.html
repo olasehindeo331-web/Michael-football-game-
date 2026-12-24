@@ -496,6 +496,9 @@ window.addEventListener("keyup",e=>{
  if(e.key.startsWith("Arrow"))resetStick();
  if(e.key.toLowerCase()==="c")releaseC();
 });
+window.mftcStart=startGame;
+window.mftcPause=pauseGame;
+window.mftcMenu=backMenu;
 </script>
 <script>
 window.startGame=which=>window.dispatchEvent(new CustomEvent("mftc-start",{detail:which}));
