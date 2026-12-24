@@ -269,17 +269,147 @@ function makeFootballer(color,skin,x,z,number){
  g.userData={homeX:x,homeZ:z,number};
  scene.add(g);return g;
 }
-function createTeams(){
- blue=[];red=[];
- const blueSpots=[[-9,10],[-3,10],[3,10],[9,10],[-7,3],[0,4],[7,3],[-4,-5],[4,-5],[0,-12],[0,16]];
- const redSpots=[[-9,-10],[-3,-10],[3,-10],[9,-10],[-7,-3],[0,-4],[7,-3],[-4,5],[4,5],[0,12],[0,-16]];
- for(let i=0;i<11;i++){
-  blue.push(makeFootballer(0x1556bd,0x9b6546,blueSpots[i][0],blueSpots[i][1],i+1));
-  red.push(makeFootballer(0xd33434,0x9b6546,redSpots[i][0],redSpots[i][1],i+1));
+
+function makeFootballer(color,skin,x,z,number){
+ const g=new THREE.Group();
+ const kit=mat(color),skinMat=mat(skin);
+ const dark=mat(0x171717);
+ const shorts=mat(color===0x1556bd?0x101d35:0x292929);
+
+ // Shirt and neck
+ const torso=new THREE.Mesh(
+  new THREE.CylinderGeometry(0.34,0.43,0.88,20),kit
+ );
+ torso.position.y=1.35;
+ torso.castShadow=true;
+ g.add(torso);
+
+ const collar=new THREE.Mesh(
+  new THREE.TorusGeometry(0.14,0.035,8,20),mat(0xffffff)
+ );
+ collar.position.y=1.80;
+ collar.rotation.x=Math.PI/2;
+ g.add(collar);
+
+ const neck=new THREE.Mesh(
+  new THREE.CylinderGeometry(0.105,0.13,0.18,12),skinMat
+ );
+ neck.position.y=1.86;
+ g.add(neck);
+
+ // Head and hair
+ const head=new THREE.Mesh(
+  new THREE.SphereGeometry(0.25,24,18),skinMat
+ );
+ head.scale.set(0.92,1.12,0.95);
+ head.position.y=2.13;
+ head.castShadow=true;
+ g.add(head);
+
+ const hair=new THREE.Mesh(
+  new THREE.SphereGeometry(0.257,20,12,0,Math.PI*2,0,Math.PI/2),
+  dark
+ );
+ hair.position.set(0,2.25,0);
+ g.add(hair);
+
+ // Face: eyes, eyebrows and nose
+ for(const side of [-1,1]){
+  const eye=new THREE.Mesh(
+   new THREE.SphereGeometry(0.025,10,8),dark
+  );
+  eye.position.set(side*0.085,2.15,-0.222);
+  g.add(eye);
+
+  const brow=new THREE.Mesh(
+   new THREE.BoxGeometry(0.07,0.018,0.025),dark
+  );
+  brow.position.set(side*0.085,2.195,-0.22);
+  g.add(brow);
  }
- controlled=0;player=blue[controlled];
- player.rotation.y=Math.PI;
+ const nose=new THREE.Mesh(
+  new THREE.SphereGeometry(0.035,10,8),skinMat
+ );
+ nose.position.set(0,2.105,-0.25);
+ g.add(nose);
+
+ // Shorts
+ const shortMesh=new THREE.Mesh(
+  new THREE.BoxGeometry(0.67,0.34,0.4),shorts
+ );
+ shortMesh.position.y=0.82;
+ g.add(shortMesh);
+
+ // Animated arms
+ const arms=[];
+ for(const side of [-1,1]){
+  const pivot=new THREE.Group();
+  pivot.position.set(side*0.43,1.67,0);
+  const arm=new THREE.Mesh(
+   new THREE.CylinderGeometry(0.095,0.12,0.68,12),skinMat
+  );
+  arm.position.y=-0.34;
+  arm.castShadow=true;
+  pivot.add(arm);
+  const sleeve=new THREE.Mesh(
+   new THREE.CylinderGeometry(0.13,0.12,0.22,12),kit
+  );
+  sleeve.position.y=-0.10;
+  pivot.add(sleeve);
+  g.add(pivot);
+  arms.push(pivot);
+ }
+
+ // Animated legs
+ const legs=[];
+ for(const side of [-1,1]){
+  const pivot=new THREE.Group();
+  pivot.position.set(side*0.19,0.72,0);
+
+  const upper=new THREE.Mesh(
+   new THREE.CylinderGeometry(0.115,0.13,0.42,12),skinMat
+  );
+  upper.position.y=-0.21;
+  pivot.add(upper);
+
+  const sock=new THREE.Mesh(
+   new THREE.CylinderGeometry(0.105,0.11,0.32,12),mat(0xffffff)
+  );
+  sock.position.y=-0.56;
+  pivot.add(sock);
+
+  const boot=new THREE.Mesh(
+   new THREE.BoxGeometry(0.23,0.13,0.38),dark
+  );
+  boot.position.set(0,-0.72,-0.09);
+  pivot.add(boot);
+
+  g.add(pivot);
+  legs.push(pivot);
+ }
+
+ g.position.set(x,0,z);
+ g.userData={
+  homeX:x,homeZ:z,number:number,
+  arms:arms,legs:legs,moving:false
+ };
+ scene.add(g);
+ return g;
 }
+
+function animateFootballer(p,time){
+ if(!p.userData)return;
+ const moving=p.userData.moving;
+ const swing=moving?Math.sin(time*11+p.userData.number)*0.65:0;
+
+ p.userData.legs.forEach((leg,i)=>{
+  leg.rotation.x=swing*(i===0?1:-1);
+ });
+ p.userData.arms.forEach((arm,i)=>{
+  arm.rotation.x=-swing*(i===0?1:-1)*0.65;
+ });
+}
+
 function createBall(){
  ball=new THREE.Mesh(new THREE.SphereGeometry(0.32,24,18),mat(0xffffff,0.4));
  ball.position.set(0,0.33,8);ball.castShadow=true;scene.add(ball);
