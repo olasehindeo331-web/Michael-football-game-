@@ -425,7 +425,7 @@ function finish(){
  updateMenu();
  $("resultTitle").textContent=won?"YOU WON!":drawMatch?"DRAW MATCH":"MATCH FINISHED";
  $("resultText").textContent="Final score: "+scoreHome+" - "+scoreAway+"\nCoins earned: "+reward;
- $("result").style.display="flex";
+ $("result").style.display="none";
 }
 function pauseGame(){
  if(!running||finished)return;
