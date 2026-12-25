@@ -164,8 +164,25 @@ if(id==='A'){
   const opps=players.map((q,i)=>({q,i})).filter(v=>v.q.team!==p.team);
   opps.sort((a,b)=>a.q.g.position.distanceTo(p.g.position)-b.q.g.position.distanceTo(p.g.position));
   const target=opps[0];
-  if(target&&target.q.g.position.distanceTo(p.g.position)<4.2){ballOwner=controlled;poss=p.team;passTarget=null;ballVel.set(0,0,0)}
- }
+  if(passTarget){
+  moveToward(passTarget,ball.position,8,dt);
+
+  const dx=ball.position.x-passTarget.g.position.x;
+  const dz=ball.position.z-passTarget.g.position.z;
+
+  if(Math.hypot(dx,dz)<1.5 && ball.position.y<2.2){
+    ballOwner=players.indexOf(passTarget);
+    controlled=ballOwner;
+    poss=players[ballOwner].team;
+    ball.position.set(
+      passTarget.g.position.x,
+      .42,
+      passTarget.g.position.z
+    );
+    ballVel.set(0,0,0);
+    passTarget=null;
+  }
+}
 }
 if(id==='B'){
  if(ballOwner===controlled){passToMate(p,false,holdMs>=350)}
