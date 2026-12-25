@@ -139,23 +139,53 @@ function findPassTarget(p,through){
  });
  return pool[0]||null;
 }
+
+function findReceiverOnPath(p,dir,maxDistance){
+ let best=null;
+ let bestScore=Infinity;
+
+ players.forEach(q=>{
+   if(q.team!==p.team || q===p || q.keeper) return;
+
+   const dx=q.g.position.x-p.g.position.x;
+   const dz=q.g.position.z-p.g.position.z;
+
+   const forward=dx*dir.x+dz*dir.z;
+   if(forward<2 || forward>maxDistance) return;
+
+   const lateral=Math.sqrt(Math.max(0,dx*dx+dz*dz-forward*forward));
+   if(lateral>7.5) return;
+
+   const score=lateral*2+forward*.03;
+   if(score<bestScore){
+     bestScore=score;
+     best=q;
+   }
+ });
+
+ return best;
+}
+
 function passToMate(p,through,aerial){
  const dir=aimDirection();
- const distance=through?22:14;
+
  const power=through?19:aerial?15:11;
+ const maxDistance=through?25:aerial?17:13;
+
+ passTarget=findReceiverOnPath(p,dir,maxDistance);
 
  ball.position.set(
-   p.g.position.x+dir.x,
+   p.g.position.x+dir.x*.8,
    .55,
-   p.g.position.z+dir.z
+   p.g.position.z+dir.z*.8
  );
 
  ballOwner=-1;
  ballVel.copy(dir.multiplyScalar(power));
  ballVel.y=through?7.5:aerial?5.8:1.0;
- passTarget=null;
  poss=-1;
 }
+
 function press(id,holdMs=0){
 const p=players[controlled];
 if(id==='A'){
