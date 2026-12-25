@@ -860,12 +860,18 @@ function animate(now){
   animatePlayers(dt);
  }
  if(player&&camera){
-  const behind=blueAttack===-1?1:-1;
-  const desired=new THREE.Vector3(
-   player.position.x,43,player.position.z+behind*43
-  );
-  camera.position.lerp(desired,.09);
-  camera.lookAt(player.position.x,0,player.position.z);
+  const front=blueAttack===-1?-1:1;
+const desired=new THREE.Vector3(
+ player.position.x+5,
+ 23,
+ player.position.z+front*23
+);
+camera.position.lerp(desired,.08);
+camera.lookAt(
+ player.position.x,
+ 1.25,
+ player.position.z
+);
  }
  if(renderer&&scene&&camera)renderer.render(scene,camera);
 }
