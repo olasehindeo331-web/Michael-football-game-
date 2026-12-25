@@ -641,31 +641,58 @@ function moveUser(dt){
  player.position.x=clamp(player.position.x,-17,17);
  player.position.z=clamp(player.position.z,-27,27);
 }
+
 function updateKeeper(keeper,index,dt){
  const goalZ=keeper.team==="blue"?
   (blueAttack===-1?26:-26):(blueAttack===-1?-26:26);
+
  const dx=clamp(ball.position.x-keeper.position.x,-5,5);
- keeper.position.x=clamp(keeper.position.x+dx*dt*3.2,-3.8,3.8);
+ keeper.position.x=clamp(
+  keeper.position.x+dx*dt*3.2,-3.8,3.8
+ );
  keeper.position.z+=(goalZ-keeper.position.z)*dt*2;
 
- if(keeperCooldown[index]>0)keeperCooldown[index]-=dt;
- const danger=Math.abs(ball.position.z-goalZ)<8&&
-  Math.abs(ball.position.x-keeper.position.x)<4.5&&
-  ball.position.y<4.5&&ballV.length()>3;
+ if(keeperCooldown[index]>0)
+  keeperCooldown[index]-=dt;
+
+ const towardGoal=
+  (goalZ-ball.position.z)*ballV.z>0;
+
+ const danger=
+  Math.abs(ball.position.z-goalZ)<7 &&
+  Math.abs(ball.position.x-keeper.position.x)<4 &&
+  ball.position.y<3.8 &&
+  ballV.length()>7 &&
+  towardGoal;
 
  if(danger&&keeperCooldown[index]<=0){
-  keeperCooldown[index]=1.8;
-  keeper.dive=.65;
-  keeper.group.rotation.z=ball.position.x>keeper.position.x?-.7:.7;
-  ballV.set((Math.random()-.5)*9,5,
-   keeper.team==="blue"?-blueAttack*14:blueAttack*14);
-  message("AMAZING GOALKEEPER SAVE!");
+  keeperCooldown[index]=1.5;
+
+  // The keeper saves some shots, not every shot.
+  if(Math.random()<0.48){
+   keeper.dive=.7;
+   keeper.group.rotation.z=
+    ball.position.x>keeper.position.x?-.8:.8;
+
+   ballV.set(
+    (Math.random()-.5)*11,
+    4+Math.random()*3,
+    keeper.team==="blue"?-blueAttack*12:blueAttack*12
+   );
+
+   message("GREAT GOALKEEPER SAVE!");
+  }else{
+   message("SHOT! THE KEEPER MISSED!");
+  }
  }
+
  if(keeper.dive>0){
   keeper.dive-=dt;
-  if(keeper.dive<=0)keeper.group.rotation.z=0;
+  if(keeper.dive<=0)
+   keeper.group.rotation.z=0;
  }
 }
+
 function updateAI(dt){
  let closestRed=null,closestDist=Infinity;
  for(const p of red){
