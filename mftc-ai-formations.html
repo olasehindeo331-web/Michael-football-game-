@@ -186,50 +186,57 @@ function passToMate(p,through,aerial){
  poss=-1;
 }
 
+
 function press(id,holdMs=0){
-const p=players[controlled];
-if(id==='A'){
- if(ballOwner===controlled&&p.team===0){kick(holdMs>=450?29:19)}
- else{
-  const opps=players.map((q,i)=>({q,i})).filter(v=>v.q.team!==p.team);
-  opps.sort((a,b)=>a.q.g.position.distanceTo(p.g.position)-b.q.g.position.distanceTo(p.g.position));
-  const target=opps[0];
-  if(passTarget){
-  moveToward(passTarget,ball.position,8,dt);
+ const p=players[controlled];
 
-  const dx=ball.position.x-passTarget.g.position.x;
-  const dz=ball.position.z-passTarget.g.position.z;
+ if(id==='A'){
+   if(ballOwner===controlled && p.team===0){
+     kick(holdMs>=450?29:19);
+   }else if(ballOwner>=0 && players[ballOwner].team!==p.team){
+     const owner=players[ballOwner];
+     moveToward(p,owner.g.position,8,.18);
 
-  if(Math.hypot(dx,dz)<1.5 && ball.position.y<2.2){
-    ballOwner=players.indexOf(passTarget);
-    controlled=ballOwner;
-    poss=players[ballOwner].team;
-    ball.position.set(
-      passTarget.g.position.x,
-      .42,
-      passTarget.g.position.z
-    );
-    ballVel.set(0,0,0);
-    passTarget=null;
-  }
-}
-}
-if(id==='B'){
- if(ballOwner===controlled){passToMate(p,false,holdMs>=350)}
- else if(ballOwner>=0&&players[ballOwner].team!==p.team){
-  const owner=players[ballOwner];
-  if(owner.g.position.distanceTo(p.g.position)<7){moveToward(p,owner.g.position,8,.12);if(owner.g.position.distanceTo(p.g.position)<2.4){ballOwner=controlled;poss=p.team}}
+     if(owner.g.position.distanceTo(p.g.position)<2.4){
+       ballOwner=controlled;
+       poss=p.team;
+       passTarget=null;
+     }
+   }
+ }
+
+ if(id==='B'){
+   if(ballOwner===controlled){
+     passToMate(p,false,holdMs>=350);
+   }else if(ballOwner>=0 && players[ballOwner].team!==p.team){
+     const owner=players[ballOwner];
+     if(owner.g.position.distanceTo(p.g.position)<7){
+       moveToward(p,owner.g.position,8,.12);
+       if(owner.g.position.distanceTo(p.g.position)<2.4){
+         ballOwner=controlled;
+         poss=p.team;
+       }
+     }
+   }
+ }
+
+ if(id==='C'){
+   if(ballOwner===controlled){
+     passToMate(p,true,true);
+   }else{
+     const team=players.map((q,i)=>({q,i}))
+       .filter(v=>v.q.team===p.team);
+
+     team.sort((a,b)=>
+       a.q.g.position.distanceTo(ball.position)-
+       b.q.g.position.distanceTo(ball.position)
+     );
+
+     if(team[0]) controlled=team[0].i;
+   }
  }
 }
-if(id==='C'){
- if(ballOwner===controlled){passToMate(p,true,true)}
- else{
-  const team=players.map((q,i)=>({q,i})).filter(v=>v.q.team===p.team);
-  team.sort((a,b)=>a.q.g.position.distanceTo(ball.position)-b.q.g.position.distanceTo(ball.position));
-  if(team[0])controlled=team[0].i;
- }
-}
-}
+
 ['A','B'].forEach(id=>{
  const el=document.getElementById(id);let downAt=0;
  el.addEventListener('pointerdown',e=>{e.preventDefault();downAt=performance.now();el.setPointerCapture(e.pointerId)});
