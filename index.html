@@ -850,8 +850,10 @@ function animatePlayers(dt){
   if(body)body.position.y=1.25+(p.moving?Math.abs(Math.sin(p.phase))*.045:0);
  }
 }
+
 function animate(now){
  animationId=requestAnimationFrame(animate);
+
  const dt=Math.min((now-lastTime)/1000,.04);
  lastTime=now;
 
@@ -859,22 +861,39 @@ function animate(now){
   update(dt);
   animatePlayers(dt);
  }
- if(player&&camera){
-  const front=blueAttack===-1?-1:1;
-const desired=new THREE.Vector3(
- player.position.x+5,
- 23,
- player.position.z+front*23
-);
-camera.position.lerp(desired,.08);
-camera.lookAt(
- player.position.x,
- 1.25,
- player.position.z
-);
+
+ if(ball&&camera){
+  // Camera follows the ball, not the controlled player.
+  const targetX=ball.position.x;
+  const targetZ=ball.position.z;
+
+  // Keep the camera behind the direction of play.
+  const behind=blueAttack===-1?1:-1;
+
+  const desiredCamera=new THREE.Vector3(
+   targetX,
+   31,
+   targetZ+behind*29
+  );
+
+  // Smooth camera movement
+  camera.position.lerp(desiredCamera,.055);
+
+  // Always keep the ball near the centre of the view.
+  const lookTarget=new THREE.Vector3(
+   ball.position.x,
+   ball.position.y+1,
+   ball.position.z
+  );
+
+  camera.lookAt(lookTarget);
  }
- if(renderer&&scene&&camera)renderer.render(scene,camera);
+
+ if(renderer&&scene&&camera){
+  renderer.render(scene,camera);
+ }
 }
+
 function togglePause(){
  if(!running||matchEnded)return;
  paused=true;
