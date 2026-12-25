@@ -486,9 +486,9 @@ function createWorld(){
  scene.background=new THREE.Color(0x86b7d0);
  scene.fog=new THREE.Fog(0x86b7d0,75,125);
 
- camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,180);
- camera.position.set(0,48,48);
- camera.lookAt(0,0,0);
+ camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,180);
+camera.position.set(0,25,25);
+camera.lookAt(0,1,0);
 
  renderer=new THREE.WebGLRenderer({canvas:$("view"),antialias:true});
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
